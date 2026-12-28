@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'] },
+      workbox: { clientsClaim: true, globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'] },
       manifest: {
         name: 'Saldito', short_name: 'Saldito', lang: 'es',
         description: 'Cuánto gastas al mes y al año, claro.',
