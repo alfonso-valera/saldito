@@ -5,7 +5,8 @@ import { CATEGORIES } from '../lib/categories'
 import { shiftMonth, showMonthYear } from '../lib/dates'
 import { EXPENSE, familyOf, iconOf, INCOME } from '../lib/families'
 import type { Size } from '../lib/mosaic'
-import type { CategoryId } from '../lib/types'
+import { CADENCES } from '../lib/recurring'
+import type { Cadence, CategoryId } from '../lib/types'
 
 export const WIDE = '(min-width: 1080px)'
 
@@ -94,6 +95,18 @@ export function CategoryPicker({ value, onChange, income }: { value: CategoryId 
     <div className="picker" role="group" aria-label="Categoría">
       {list.map(c => (
         <button type="button" key={c} aria-pressed={value === c} onClick={() => onChange(c)}><CatIcon category={c} />{CATEGORIES[c]}</button>
+      ))}
+    </div>
+  )
+}
+
+const ORDER: Cadence[] = [1, 12, 2, 3, 6]
+/** 0 es un gasto del día a día, que no se repite. */
+export function CadencePicker({ value, onChange, once }: { value: Cadence | 0; onChange: (c: Cadence | 0) => void; once?: boolean }) {
+  return (
+    <div className="cadences" role="group" aria-label="Cada cuánto se paga">
+      {[...(once ? [0 as const] : []), ...ORDER].map(c => (
+        <button type="button" key={c} aria-pressed={value === c} onClick={() => onChange(c)}>{c ? CADENCES[c] : 'Día a día'}</button>
       ))}
     </div>
   )

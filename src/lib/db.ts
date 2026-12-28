@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie'
 import { INCOME } from './families'
 import { categorize, merchantKey, rulesMap } from './categories'
 import { findNew, withIds } from './importer'
+import { takesRule } from './triage'
 import type { CategoryId, ManualBill, MerchantRule, Movement, Override, RawMovement } from './types'
 
 class SalditoDB extends Dexie {
@@ -68,6 +69,24 @@ export async function setCategory(m: Movement, category: CategoryId, all: boolea
     await db.movements.where('merchant').equals(m.merchant).modify({ category })
   })
 }
+
+export interface Undo { merchant: string; rule?: MerchantRule; before: [string, CategoryId][] }
+/** Clasifica un comercio para siempre y devuelve cómo estaba. */
+export const classify = (merchant: string, category: CategoryId): Promise<Undo> =>
+  db.transaction('rw', db.movements, db.rules, async () => {
+    const rule = await db.rules.get(merchant)
+    const ms = (await db.movements.where('merchant').equals(merchant).toArray()).filter(takesRule)
+    await db.rules.put({ merchant, category })
+    // Dejarlo sin categoría no convierte sus abonos en gasto negativo.
+    if (category !== 'otros') await db.movements.bulkPut(ms.map(m => ({ ...m, category })))
+    return { merchant, rule, before: ms.map(m => [m.id, m.category]) }
+  })
+export const unclassify = (u: Undo) =>
+  db.transaction('rw', db.movements, db.rules, async () => {
+    if (u.rule) await db.rules.put(u.rule)
+    else await db.rules.delete(u.merchant)
+    for (const [id, category] of u.before) await db.movements.update(id, { category })
+  })
 
 const TABLES = ['movements', 'rules', 'overrides', 'manualBills'] as const
 export async function wipe() {

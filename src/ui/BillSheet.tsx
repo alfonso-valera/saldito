@@ -5,7 +5,7 @@ import { familyOf, iconOf } from '../lib/families'
 import { euros } from '../lib/money'
 import { CADENCES, perYear, type Bill } from '../lib/recurring'
 import type { Cadence, Override } from '../lib/types'
-import { CategoryPicker, Sheet } from './common'
+import { CadencePicker, CategoryPicker, Sheet } from './common'
 
 export function BillSheet({ bill: b, onClose }: { bill: Bill; onClose: () => void }) {
   const last = b.charges.slice(-12), max = Math.max(...last.map(c => c.amount), 1)
@@ -41,15 +41,14 @@ export function BillSheet({ bill: b, onClose }: { bill: Bill; onClose: () => voi
       )}
       {b.manual ? (
         <div className="fields">
+          <div><span className="lbl">Cada cuánto se paga</span><CadencePicker value={b.cadence} onChange={c => db.manualBills.update(b.key, { cadence: c as Cadence })} /></div>
           <div><span className="lbl">Categoría</span><CategoryPicker income={false} value={b.category} onChange={c => db.manualBills.update(b.key, { category: c })} /></div>
           <button className="danger" onClick={async () => { await db.manualBills.delete(b.key); onClose() }}>Eliminar recibo</button>
         </div>
       ) : (
         <form key={b.key} className="fields" onSubmit={async e => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get('name')).trim(); if (v) await save({ name: v }); onClose() }}>
-          <h3>Corregir</h3>
+          <div><span className="lbl">Cada cuánto se paga</span><CadencePicker value={b.cadence} onChange={c => save({ cadence: c as Cadence })} /></div>
           <label>Nombre<input name="name" defaultValue={b.name} required maxLength={60} /></label>
-          <label>Se cobra<select value={b.cadence} onChange={e => save({ cadence: Number(e.target.value) as Cadence })}>
-            {Object.entries(CADENCES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
           <p className="muted">Categoría: {CATEGORIES[b.category]}. Se cambia desde cualquiera de sus movimientos.</p>
           <div className="actions">
             <button className="primary">Guardar nombre</button>

@@ -1,37 +1,36 @@
 import { ChevronLeft, ChevronRight, Pencil, Plus } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { CATEGORIES } from '../lib/categories'
 import { daysInMonth, monthOf, parts, shiftMonth, showMonth } from '../lib/dates'
 import { setFixedIncome } from '../lib/db'
 import { FAMILIES, familyOf } from '../lib/families'
 import { brief, euros, parseCents, signed } from '../lib/money'
-import { duesIn, type Bill } from '../lib/recurring'
-import { chargeIds, incomeOf, spendOf, type FixedIncome } from '../lib/spend'
+import { duesIn, RHYTHMS, type Bill, type Rhythm } from '../lib/recurring'
+import { incomeOf, spendOf, type FixedIncome } from '../lib/spend'
 import type { CategoryId, Movement } from '../lib/types'
 import { CatIcon, MonthNav, Segmented, Sheet } from './common'
 
 /** Portada: cuánto se gasta al mes o al año. Los ingresos van después, en segundo plano. */
-export function Spending({ movements, bills, income, asOf, now, onOpen, onExtra }: {
-  movements: Movement[]; bills: Bill[]; income: FixedIncome; asOf: string; now: string
-  onOpen: (period: string, c: CategoryId) => void; onExtra: () => void
+export function Spending({ movements, bills, rhythms, income, asOf, now, triage, onOpen, onExtra }: {
+  movements: Movement[]; bills: Bill[]; rhythms: Map<string, Rhythm>; income: FixedIncome; asOf: string; now: string; triage: ReactNode
+  onOpen: (period: string, f: { category?: CategoryId; rhythm?: Rhythm }) => void; onExtra: () => void
 }) {
   const [mode, setMode] = useState<'mes' | 'año'>('mes')
   const [month, setMonth] = useState(monthOf(now))
   const [editing, setEditing] = useState(false)
-  const fixedIds = useMemo(() => chargeIds(bills), [bills])
   const yearly = mode === 'año'
   const year = month.slice(0, 4), thisMonth = monthOf(now)
   const first = movements.length ? monthOf(movements.at(-1)!.date) : thisMonth // vienen de más reciente a más antiguo
   const period = yearly ? year : month
   const cur = movements.filter(m => m.date.startsWith(period))
-  const a = spendOf(cur, fixedIds)
+  const a = spendOf(cur, rhythms)
 
   // Se compara con el periodo anterior hasta el mismo día, y solo si hay datos suyos desde el principio.
   const prev = yearly ? String(Number(year) - 1) : shiftMonth(month, -1)
   const open = asOf.startsWith(period)
   const cut = asOf.slice(period.length)
   const comparable = first <= (yearly ? prev + '-01' : prev) && cur.length > 0
-  const b = spendOf(comparable ? movements.filter(m => m.date.startsWith(prev) && (!open || m.date.slice(period.length) <= cut)) : [], fixedIds)
+  const b = spendOf(comparable ? movements.filter(m => m.date.startsWith(prev) && (!open || m.date.slice(period.length) <= cut)) : [], rhythms)
   const prevName = yearly ? prev : showMonth(prev)
   const day = parts(asOf)[2]
   const upTo = !open ? '' : yearly ? ' a estas alturas' : day < daysInMonth(...(parts(prev + '-01').slice(0, 2) as [number, number])) ? ` hasta el día ${day}` : ''
@@ -39,7 +38,7 @@ export function Spending({ movements, bills, income, asOf, now, onOpen, onExtra 
 
   const left = !yearly && month >= thisMonth ? duesIn(month, bills, now).filter(d => d.state !== 'paid').reduce((s, d) => s + d.amount, 0) : 0
   const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`)
-  const perMonth = yearly ? months.map(m => spendOf(cur.filter(x => monthOf(x.date) === m), fixedIds)) : []
+  const perMonth = yearly ? months.map(m => spendOf(cur.filter(x => monthOf(x.date) === m), rhythms)) : []
   const complete = months.filter(m => m >= first && m < monthOf(asOf))
   const average = complete.length ? perMonth.filter((_, i) => complete.includes(months[i])).reduce((s, x) => s + x.total, 0) / complete.length : 0
 
@@ -77,23 +76,26 @@ export function Spending({ movements, bills, income, asOf, now, onOpen, onExtra 
               {byFamily.map(([f, v]) => <i key={f} data-f={f} style={{ width: pct(v, full) }} />)}
               {left > 0 && <i className="pending" style={{ width: pct(left, full) }} />}
             </div>}
-        <dl className="flow-key">
-          <div><dt>{yearly && <i className="k fixed" />}Recibos fijos</dt><dd>{euros(a.fixed)}</dd></div>
-          <div><dt>{yearly && <i className="k rest" />}Todo lo demás</dt><dd>{euros(a.rest)}</dd></div>
-          {left > 0 && <div className="wide"><dt><i className="k pending" />Recibos que aún faltan este mes</dt><dd>{euros(left)}</dd></div>}
-        </dl>
+        {yearly && <p className="legend"><i className="k fixed" />Recibos fijos<i className="k rest" />Día a día</p>}
+        <div className="rhythms">
+          {(['mes', 'año', 'varios', 'suelto'] as const).filter(k => k !== 'varios' || a.byRhythm.varios).map(k => (
+            <button key={k} onClick={() => onOpen(period, { rhythm: k })}><span>{RHYTHMS[k]}</span><span className="num">{euros(a.byRhythm[k])}</span></button>
+          ))}
+        </div>
+        {left > 0 && <p className="legend"><i className="k pending" />Aún faltan {euros(left)} de recibos este mes</p>}
       </div>
 
       <div className="stack">
         <section className="stack tight">
           <h2>En qué se va</h2>
+          {triage}
           {cats.length ? (
             <>
               <ul className="cats">
                 {cats.map(c => {
                   const x = a.byCategory.get(c) ?? 0, y = b.byCategory.get(c) ?? 0
                   return (
-                    <li key={c}><button onClick={() => onOpen(period, c)} data-f={familyOf(c)} title={comparable ? `Ahora ${euros(x)}. En ${prevName}, ${euros(y)}` : euros(x)}>
+                    <li key={c}><button onClick={() => onOpen(period, { category: c })} data-f={familyOf(c)} title={comparable ? `Ahora ${euros(x)}. En ${prevName}, ${euros(y)}` : euros(x)}>
                       <CatIcon category={c} />
                       <span className="name">{CATEGORIES[c]}</span>
                       <span className="num">{euros(x)}</span>

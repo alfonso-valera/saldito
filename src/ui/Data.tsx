@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { FileUp } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { showLong, today } from '../lib/dates'
 import { db, exportBackup, importMovements, readBackup, restoreBackup, splitNew, wipe, type Backup } from '../lib/db'
 import { applyMapping, detectMapping, readGrid, type Grid, type Mapping } from '../lib/importer'
@@ -11,7 +11,7 @@ import { Sheet } from './common'
 
 interface Preview { file: string; rows: RawMovement[]; fresh: number; known: number; skipped: number }
 
-export function Data({ count, asOf, demo, onDone }: { count: number; asOf: string; demo: boolean; onDone: () => void }) {
+export function Data({ count, asOf, demo, file, onDone }: { count: number; asOf: string; demo: boolean; file: File | null; onDone: () => void }) {
   const [preview, setPreview] = useState<Preview | null>(null)
   const [manual, setManual] = useState<{ file: string; grid: Grid } | null>(null)
   const [message, setMessage] = useState('')
@@ -43,6 +43,9 @@ export function Data({ count, asOf, demo, onDone }: { count: number; asOf: strin
       setError(`No se ha podido leer ${file.name}. Prueba a descargarlo de nuevo en Excel o CSV.`)
     }
   }
+  // Archivo elegido en los primeros pasos.
+  const given = useRef<File | null>(null)
+  useEffect(() => { if (file && given.current !== file) { given.current = file; void pick(file) } })
   async function download() {
     const url = URL.createObjectURL(new Blob([await exportBackup()], { type: 'application/json' }))
     const a = document.createElement('a')

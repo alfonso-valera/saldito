@@ -1,6 +1,6 @@
 import { monthOf, parts, shiftMonth } from './dates'
 import { INCOME } from './families'
-import type { Bill } from './recurring'
+import { rhythmOf, type Bill, type Rhythm } from './recurring'
 import type { CategoryId, Movement } from './types'
 
 // Un Bizum recibido no es un ingreso: suele ser tu parte devuelta, así que resta del gasto.
@@ -9,20 +9,22 @@ export const isIncome = (m: Movement) => m.amount > 0 && m.category !== 'traspas
 /** Gasto que aporta un movimiento. Una devolución o un Bizum recibido restan. */
 export const spentBy = (m: Movement) => (m.category === 'traspasos' || isIncome(m) ? 0 : -m.amount)
 
-export interface Spend { total: number; fixed: number; rest: number; byCategory: Map<CategoryId, number> }
-export function spendOf(ms: Movement[], fixedIds: Set<string>): Spend {
+export interface Spend { total: number; fixed: number; rest: number; byCategory: Map<CategoryId, number>; byRhythm: Record<Rhythm, number> }
+export function spendOf(ms: Movement[], rhythms: Map<string, Rhythm>): Spend {
   const byCategory = new Map<CategoryId, number>()
-  let total = 0, fixed = 0
+  const byRhythm: Spend['byRhythm'] = { mes: 0, varios: 0, año: 0, suelto: 0 }
+  let total = 0
   for (const m of ms) {
     const x = spentBy(m)
     if (!x) continue
     total += x
-    if (fixedIds.has(m.id)) fixed += x
+    byRhythm[rhythms.get(m.id) ?? 'suelto'] += x
     byCategory.set(m.category, (byCategory.get(m.category) ?? 0) + x)
   }
-  return { total, fixed, rest: total - fixed, byCategory }
+  return { total, fixed: total - byRhythm.suelto, rest: byRhythm.suelto, byCategory, byRhythm }
 }
-export const chargeIds = (bills: Bill[]) => new Set(bills.flatMap(b => b.charges.map(c => c.id)))
+/** Qué movimientos son cobros de un recibo, y cada cuánto se paga. */
+export const chargeRhythms = (bills: Bill[]) => new Map(bills.flatMap(b => b.charges.map(c => [c.id, rhythmOf(b.cadence)] as const)))
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b), h = s.length >> 1

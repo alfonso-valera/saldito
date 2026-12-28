@@ -173,6 +173,36 @@ summary { cursor: pointer; font-weight: 600; min-height: 44px; align-content: ce
 .fixed-income .num { font-size: 1.1rem }
 .fixed-income svg { width: 18px; height: 18px; color: var(--muted) }
 
+.rhythms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.rhythms button { flex-direction: column; align-items: flex-start; gap: 0; padding: .6rem .9rem; border-radius: 14px; line-height: 1.25 }
+.rhythms button:hover { background: var(--tint) }
+.rhythms span:first-child { font-size: .92rem; font-weight: 450; color: var(--muted) }
+.rhythms .num { font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em }
+.rhythms button:last-child:nth-child(odd) { grid-column: 1 / -1 }
+.cadences { display: flex; flex-wrap: wrap; gap: 6px }
+.cadences button { min-height: 44px; padding: 0 .8rem; font-size: .92rem; font-weight: 550 }
+.cadences [aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: transparent }
+.cadences + p { margin-top: .5rem }
+.big-button { min-height: 56px; padding: 0 1.5rem; font-size: 1.1rem; border-radius: 16px }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 1rem }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: .8rem }
+.steps li::before { content: counter(s); width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--tint); font-weight: 750 }
+
+/* Clasificar */
+.triage-card { width: 100%; justify-content: flex-start; text-align: left; line-height: 1.25; gap: .8rem; padding: .7rem .9rem; border-radius: 16px; border: 2px solid var(--ink) }
+.triage-card:hover { background: var(--tint) }
+.triage-card small { display: block }
+.asking { display: grid; gap: .15rem }
+.asking h3 { font-size: 1.7rem; line-height: 1.12; font-weight: 750; letter-spacing: -.025em; overflow-wrap: anywhere }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.choices button { justify-content: flex-start; text-align: left; padding: 0 .6rem 0 .45rem; font-size: .92rem; font-weight: 550; line-height: 1.15 }
+.choices button:hover { background: var(--tint) }
+.choices .cat { width: 32px; height: 32px; border-radius: 10px }
+.choices .cat svg { width: 17px; height: 17px }
+.undo { background: none; border-color: transparent; color: var(--muted); font-weight: 550; line-height: 1.2 }
+.undo svg { width: 18px; height: 18px }
+.undo span { min-width: 0; overflow-wrap: anywhere }
+
 /* Datos y bienvenida */
 .card { background: var(--surface); border-radius: 18px; padding: 1.1rem; display: grid; gap: .8rem; min-width: 0; justify-items: start }
 .card > * { min-width: 0; max-width: 100% }

@@ -37,6 +37,6 @@ describe('cómo cuenta cada cosa', () => {
   ] as const)('%s', (n, a, c) => expect(categorize(n, '', a)).toBe(c))
   it('un Bizum recibido resta del gasto', () => {
     const b = (id: string, amount: number) => ({ id, amount, category: 'bizum' }) as Movement
-    expect(spendOf([b('a', -6000), b('b', 4000)], new Set()).total).toBe(2000)
+    expect(spendOf([b('a', -6000), b('b', 4000)], new Map()).total).toBe(2000)
   })
 })

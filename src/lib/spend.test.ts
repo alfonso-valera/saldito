@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { categorize, merchantKey } from './categories'
-import { chargeIds, fixedIncome, incomeOf, spendOf } from './spend'
+import { chargeRhythms, fixedIncome, incomeOf, spendOf } from './spend'
 import { detectBills } from './recurring'
 import type { Movement } from './types'
 
@@ -14,7 +14,7 @@ describe('gasto', () => {
   it('separa fijo y resto, resta devoluciones e ignora traspasos e ingresos', () => {
     const ms = [mv('2026-01-05', -10, 'NETFLIX'), mv('2026-02-05', -10, 'NETFLIX'), mv('2026-03-05', -10, 'NETFLIX'),
       mv('2026-03-07', -50, 'AMAZON'), mv('2026-03-09', 20, 'AMAZON'), mv('2026-03-10', -500, 'TRASPASO'), mv('2026-03-28', 2000, 'NOMINA')]
-    const s = spendOf(ms.filter(m => m.date > '2026-03'), chargeIds(detectBills(ms, [], '2026-03-28')))
+    const s = spendOf(ms.filter(m => m.date > '2026-03'), chargeRhythms(detectBills(ms, [], '2026-03-28')))
     expect(s).toMatchObject({ total: 4000, fixed: 1000, rest: 3000 })
     expect(s.byCategory.get('compras')).toBe(3000)
   })
@@ -43,5 +43,19 @@ describe('ingresos', () => {
     const f = fixedIncome(pay(1, 4), '2026-04-28', 150000)
     expect(f).toMatchObject({ monthly: 150000, detected: 200000, manual: true })
     expect(incomeOf('2026-03', [], f, '2026-04').fixed).toBe(150000)
+  })
+})
+
+describe('mensual y anual', () => {
+  const ms = [...[1, 2, 3].map(m => mv(`2026-0${m}-05`, -10, 'NETFLIX')), mv('2025-03-10', -300, 'MAPFRE'), mv('2026-03-12', -310, 'MAPFRE'), mv('2026-03-20', -7, 'KIOSKO')]
+  it('separa lo de cada mes, lo de cada año y el día a día', () => {
+    const s = spendOf(ms.filter(m => m.date > '2026-03'), chargeRhythms(detectBills(ms, [], '2026-03-28')))
+    expect(s.byRhythm).toEqual({ mes: 1000, año: 31000, varios: 0, suelto: 700 })
+    expect(s.fixed + s.rest).toBe(s.total)
+  })
+  it('hace caso a quien usa la app: un pago suelto puede ser anual y un recibo dejar de serlo', () => {
+    const o = [{ key: merchantKey('KIOSKO', ''), state: 'confirmed' as const, cadence: 12 as const }, { key: merchantKey('NETFLIX', ''), state: 'ignored' as const }]
+    const s = spendOf(ms.filter(m => m.date > '2026-03'), chargeRhythms(detectBills(ms, o, '2026-03-28')))
+    expect(s.byRhythm).toEqual({ mes: 0, año: 31700, varios: 0, suelto: 1000 })
   })
 })

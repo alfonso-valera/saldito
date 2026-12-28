@@ -138,6 +138,11 @@ export function manualToBill(b: ManualBill, now: string): Bill {
   }
 }
 
+/** Cómo se reparte un gasto en el tiempo. */
+export type Rhythm = 'mes' | 'varios' | 'año' | 'suelto'
+export const RHYTHMS: Record<Rhythm, string> = { mes: 'Cada mes', año: 'Cada año', varios: 'Cada varios meses', suelto: 'Día a día' }
+export const rhythmOf = (c: Cadence): Rhythm => (c === 1 ? 'mes' : c === 12 ? 'año' : 'varios')
+
 export const perMonth = (b: Bill) => b.amount / b.cadence
 export const perYear = (b: Bill) => (b.amount * 12) / b.cadence
 
