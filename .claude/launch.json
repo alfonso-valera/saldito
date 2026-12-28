@@ -1,0 +1,4 @@
+{ "version": "0.0.1", "configurations": [
+  { "name": "saldito", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 4173 },
+  { "name": "saldito-pruebas", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "4174", "--strictPort"], "port": 4174 }
+] }

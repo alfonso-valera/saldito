@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+*.local
+# Extractos y copias con datos personales: nunca al repositorio
+*.xls
+*.xlsx
+*.csv
+saldito-copia-*.json
+*.pdf
