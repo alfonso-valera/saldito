@@ -60,7 +60,7 @@ export function Data({ count, asOf, demo, file, onDone }: { count: number; asOf:
       <h1>Datos</h1>
       <section className="card">
         <h2>Importar movimientos</h2>
-        <p className="muted">{count && !demo ? `Tienes ${count} movimientos, hasta el ${showLong(asOf)}. ` : ''}En la app de CaixaBank, usa «Extraer movimientos», elige las fechas y descárgalo en Excel o PDF. Cuantos más meses, mejor: los recibos anuales solo se detectan con dos cobros. Si repites días no se duplica nada.</p>
+        <p className="muted">{count && !demo ? `Tienes ${count} movimientos, hasta el ${showLong(asOf)}. ` : ''}En la app de CaixaBank, usa «Extraer movimientos», elige las fechas y descárgalo en Excel o PDF. Cuantos más meses, mejor: los pagos anuales solo se detectan con dos cobros. Si repites días no se duplica nada.</p>
         <label className={'drop' + (over ? ' over' : '')} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
           onDrop={e => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files[0]) }}>
           <input type="file" accept=".xls,.xlsx,.csv,.txt,.pdf" onChange={e => { pick(e.target.files?.[0]); e.target.value = '' }} />
@@ -109,7 +109,7 @@ export function Data({ count, asOf, demo, file, onDone }: { count: number; asOf:
       )}
       {wiping && (
         <Sheet title="Borrar todos los datos" onClose={() => setWiping(false)}>
-          <p>Se borrarán {count} movimientos, tus recibos y tus categorías de este dispositivo. No se puede deshacer sin una copia.</p>
+          <p>Se borrarán {count} movimientos, tus pagos fijos y tus categorías de este dispositivo. No se puede deshacer sin una copia.</p>
           <button className="danger" onClick={async () => { await wipe(); setWiping(false); setMessage('Datos borrados.') }}>Borrar todo</button>
         </Sheet>
       )}

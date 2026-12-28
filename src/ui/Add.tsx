@@ -27,7 +27,7 @@ export function Add({ now, kind: first, onClose }: { now: string; kind: Kind; on
     <Sheet title="Apuntar" onClose={onClose}>
       <form className="fields" onSubmit={submit}>
         <Segmented label="Tipo" value={kind} onChange={k => { setKind(k); if ((k === 'in') !== (kind === 'in')) setCat('') }}
-          options={[['out', 'Gasto'], ['in', 'Ingreso'], ['bill', 'Recibo']]} />
+          options={[['out', 'Gasto'], ['in', 'Ingreso'], ['bill', 'Pago fijo']]} />
         <label className="amount-field"><span className="sr">Importe en euros</span>
           <input name="amount" inputMode="decimal" autoComplete="off" required placeholder="0,00" data-autofocus onChange={() => setError('')} /><span aria-hidden>€</span></label>
         {error && <p className="error" role="alert">{error}</p>}
@@ -38,7 +38,7 @@ export function Add({ now, kind: first, onClose }: { now: string; kind: Kind; on
           <label>{kind === 'bill' ? 'Próximo cobro' : 'Fecha'}<input key={kind === 'bill' ? 'b' : 'm'} name="date" type="date" required defaultValue={now} max={kind === 'bill' ? undefined : now} /></label>
           {kind === 'bill' && <label>Se cobra<select name="cadence" defaultValue="12">{Object.entries(CADENCES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>}
         </div>
-        <button className="primary">{kind === 'bill' ? 'Añadir recibo' : kind === 'in' ? 'Añadir ingreso' : 'Añadir gasto'}</button>
+        <button className="primary">{kind === 'bill' ? 'Añadir pago fijo' : kind === 'in' ? 'Añadir ingreso' : 'Añadir gasto'}</button>
       </form>
     </Sheet>
   )

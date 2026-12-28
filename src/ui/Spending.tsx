@@ -76,13 +76,13 @@ export function Spending({ movements, bills, rhythms, income, asOf, now, triage,
               {byFamily.map(([f, v]) => <i key={f} data-f={f} style={{ width: pct(v, full) }} />)}
               {left > 0 && <i className="pending" style={{ width: pct(left, full) }} />}
             </div>}
-        {yearly && <p className="legend"><i className="k fixed" />Recibos fijos<i className="k rest" />Día a día</p>}
+        {yearly && <p className="legend"><i className="k fixed" />Pagos fijos<i className="k rest" />Día a día</p>}
         <div className="rhythms">
           {(['mes', 'año', 'varios', 'suelto'] as const).filter(k => k !== 'varios' || a.byRhythm.varios).map(k => (
             <button key={k} onClick={() => onOpen(period, { rhythm: k })}><span>{RHYTHMS[k]}</span><span className="num">{euros(a.byRhythm[k])}</span></button>
           ))}
         </div>
-        {left > 0 && <p className="legend"><i className="k pending" />Aún faltan {euros(left)} de recibos este mes</p>}
+        {left > 0 && <p className="legend"><i className="k pending" />Aún faltan {euros(left)} de pagos fijos este mes</p>}
       </div>
 
       <div className="stack">
@@ -135,7 +135,7 @@ function YearChart({ months, data, max, onPick }: { months: string[]; data: { to
     <div className="year" role="group" aria-label="Gasto de cada mes">
       {months.map((m, i) => (
         <button key={m} disabled={m > max} onClick={() => onPick(m)} title={`${showMonth(m)}: ${euros(data[i].total)}`}
-          aria-label={`${showMonth(m)}: ${euros(data[i].total)}, de ellos ${euros(data[i].fixed)} en recibos fijos`}>
+          aria-label={`${showMonth(m)}: ${euros(data[i].total)}, de ellos ${euros(data[i].fixed)} en pagos fijos`}>
           <span className="col">{i === peak && data[i].total > 0 && <b className="num">{brief(Math.round(top / 100) * 100)}</b>}<i className="rest" style={h(data[i].rest)} /><i className="fixed" style={h(data[i].fixed)} /></span>
           <span>{showMonth(m)[0].toUpperCase()}</span>
         </button>

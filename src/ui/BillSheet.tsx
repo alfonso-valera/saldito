@@ -43,7 +43,7 @@ export function BillSheet({ bill: b, onClose }: { bill: Bill; onClose: () => voi
         <div className="fields">
           <div><span className="lbl">Cada cuánto se paga</span><CadencePicker value={b.cadence} onChange={c => db.manualBills.update(b.key, { cadence: c as Cadence })} /></div>
           <div><span className="lbl">Categoría</span><CategoryPicker income={false} value={b.category} onChange={c => db.manualBills.update(b.key, { category: c })} /></div>
-          <button className="danger" onClick={async () => { await db.manualBills.delete(b.key); onClose() }}>Eliminar recibo</button>
+          <button className="danger" onClick={async () => { await db.manualBills.delete(b.key); onClose() }}>Eliminar pago fijo</button>
         </div>
       ) : (
         <form key={b.key} className="fields" onSubmit={async e => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get('name')).trim(); if (v) await save({ name: v }); onClose() }}>
@@ -52,7 +52,7 @@ export function BillSheet({ bill: b, onClose }: { bill: Bill; onClose: () => voi
           <p className="muted">Categoría: {CATEGORIES[b.category]}. Se cambia desde cualquiera de sus movimientos.</p>
           <div className="actions">
             <button className="primary">Guardar nombre</button>
-            <button type="button" onClick={async () => { await save({ state: 'ignored' }); onClose() }}>No es un recibo</button>
+            <button type="button" onClick={async () => { await save({ state: 'ignored' }); onClose() }}>No es un pago fijo</button>
           </div>
         </form>
       )}

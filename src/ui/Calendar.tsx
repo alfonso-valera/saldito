@@ -17,7 +17,7 @@ export function Calendar({ bills, asOf, now, onOpen }: { bills: Bill[]; asOf: st
   const [y, m] = parts(month + '-01')
   const offset = (dayNumber(month + '-01') + 3) % 7 // 1-1-1970 fue jueves; la semana empieza en lunes
   return (
-    <section className="calendar" aria-label="Calendario de recibos">
+    <section className="calendar" aria-label="Calendario de pagos fijos">
       <MonthNav month={month} onChange={v => { setMonth(v); setDay(null) }} />
       <div className="cal">
         {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => <span key={d} className="wd" aria-hidden>{d}</span>)}
@@ -39,7 +39,7 @@ export function Calendar({ bills, asOf, now, onOpen }: { bills: Bill[]; asOf: st
       <p className="legend"><i className="k paid" />Cobrado<i className="k due" />Por llegar
         {left.some(d => d.state === 'unconfirmed') && <><i className="k unconfirmed" />Sin confirmar</>}</p>
       <div className="row-head">
-        <h3>{day ? showDay(day) : left.length ? <>Faltan {euros(sum(left))}</> : dues.length ? 'Todo cobrado' : `Sin recibos en ${showMonth(month)}`}</h3>
+        <h3>{day ? showDay(day) : left.length ? <>Faltan {euros(sum(left))}</> : dues.length ? 'Todo cobrado' : `Sin pagos fijos en ${showMonth(month)}`}</h3>
         {day ? <button className="link" onClick={() => setDay(null)}>Ver todo el mes</button>
           : dues.length > 0 && <span className="muted num">{euros(sum(dues))} en total</span>}
       </div>

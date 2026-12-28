@@ -70,7 +70,7 @@ export function Bills({ bills, asOf, now, overrides }: { bills: Bill[]; asOf: st
             </div>
             </section>
             ))
-          ) : <p className="muted">Aún no se repite ningún pago. Importa al menos tres meses de movimientos, o añade un recibo con el botón +.</p>}
+          ) : <p className="muted">Aún no se repite ningún pago. Importa al menos tres meses de movimientos, o añade un pago fijo con el botón +.</p>}
           {ended.length > 0 && (
             <details><summary>Han dejado de llegar ({ended.length})</summary>
               <ul className="rows">{ended.map(b => (
@@ -80,7 +80,7 @@ export function Bills({ bills, asOf, now, overrides }: { bills: Bill[]; asOf: st
             </details>
           )}
           {ignored.length > 0 && (
-            <details><summary>Marcados como «no es un recibo» ({ignored.length})</summary>
+            <details><summary>Marcados como «no es un pago fijo» ({ignored.length})</summary>
               <ul className="plain">{ignored.map(o => (
                 <li key={o.key}><span>{o.name ?? o.key.split('#')[0]}</span><button onClick={() => db.overrides.delete(o.key)}>Volver a incluir</button></li>
               ))}</ul>

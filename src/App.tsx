@@ -19,7 +19,7 @@ import { Triage, TriageCard } from './ui/Triage'
 import { Welcome } from './ui/Welcome'
 
 const TABS = [
-  ['gastos', 'Gastos', ChartNoAxesColumn], ['recibos', 'Recibos', LayoutDashboard],
+  ['gastos', 'Gastos', ChartNoAxesColumn], ['recibos', 'Pagos fijos', LayoutDashboard],
   ['movimientos', 'Movimientos', ArrowLeftRight], ['datos', 'Datos', Settings],
 ] as const
 export type Tab = (typeof TABS)[number][0]
